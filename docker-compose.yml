@@ -1,0 +1,34 @@
+# AI病历牛马 - PostgreSQL 生产环境配置
+# 使用方法: docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aibingli-postgres
+    environment:
+      POSTGRES_USER: aibingli
+      POSTGRES_PASSWORD: aibingli_secret
+      POSTGRES_DB: aibingli
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aibingli -d aibingli"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: aibingli-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
